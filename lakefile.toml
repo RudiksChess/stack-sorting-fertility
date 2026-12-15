@@ -1,0 +1,7 @@
+name = "uniform_fertility"
+version = "0.1.0"
+defaultTargets = ["Fertility"]
+
+[[lean_lib]]
+name = "Fertility"
+globs = ["Fertility", "Fertility.+"]

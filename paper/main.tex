@@ -1,0 +1,374 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.08in,headheight=15pt]{geometry}
+\usepackage{newunicodechar}
+\newunicodechar{≤}{\ensuremath{\le}}
+\newunicodechar{∃}{\ensuremath{\exists}}
+\newunicodechar{∧}{\ensuremath{\land}}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,booktabs,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{164E57}
+\usepackage[colorlinks,linkcolor=ink,citecolor=ink,urlcolor=ink,pdftitle={Stack-sorting fertilities of uniform words}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Stack-sorting fertilities of uniform words}
+\fancyhead[R]{\small\scshape Research draft}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Hare}{\mathsf{H}}
+\newcommand{\Tor}{\mathsf{T}}
+\newcommand{\NN}{\mathbb{N}_0}
+\newcommand{\goal}[1]{\noindent\textbf{Goal.} #1\par}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\color{ink}\small\scshape Research draft \quad / \quad December 2026}\\[11pt]
+{\LARGE\bfseries Stack-sorting fertilities of uniform words}\\[7pt]
+{\large A constructive answer to a question of Defant and Kravitz}
+\end{center}
+\begin{abstract}
+The fertility of a word is its number of preimages under a specified sorting map.
+For each of the hare and tortoise maps and every $k\ge2$, we prove that
+every nonnegative integer is the fertility of a word in which each letter
+occurs exactly $k$ times. The main step preserves the entire count while
+completing a single deficient multiplicity. A sequence of decreasing
+blocks forces all cuts in an inverse recursion. We give an explicit
+construction, a size bound and a formal proof in Lean~4.
+\end{abstract}
+
+\section{The question}
+Write $W$ for the finite words over the natural numbers in their usual order.
+The empty word is $\eps$, juxtaposition denotes concatenation, and $x^r$
+denotes $r$ copies of $x$. Let $|w|_x$ count the occurrences of $x$.
+Put $P_k=\{w\in W\mid |w|_x\in\{0,k\}\text{ for every }x\}$.
+For a map $S$ preserving multiplicities, define
+\[
+ F_S(w)=\bigl|\{a\in W\mid S(a)=w\}\bigr|,\qquad
+ F_S(P_k)=\{F_S(w)\mid w\in P_k\}.
+\]
+Each fiber is finite because its elements are arrangements of a fixed multiset.
+
+For permutations, some small integers cannot occur as stack-sorting
+fertilities~\cite{D}. Defant and Kravitz introduced two extensions to
+words, hare $\Hare$ and tortoise $\Tor$, and proved that unrestricted words
+attain every nonnegative integer~\cite[Theorem 4.1]{DK}. They asked for the two
+sets $F_S(P_2)$ in Question 5.4 of the published article
+(Question 6.4 in the arXiv version). We prove the following stronger statement.
+
+\begin{theorem}\label{main}
+For every integer $k\ge 2$,
+\[
+             F_{\Hare}(P_k)=F_{\Tor}(P_k)=\NN.
+\]
+\end{theorem}
+The order of quantifiers matters. Given $S,k,f$, we construct a word for
+that particular map. The two words need not coincide.
+The proof starts with the explicit words of Defant and Kravitz. Every
+letter in those words occurs at most twice. The difficulty is to add the
+missing copies without creating new preimages.
+
+\medskip
+\noindent\textbf{Strategy.} A nonempty output ends in a maximum. We place
+large letters at selected boundaries so that any misplaced cut would
+violate this condition. A forced cut contributes a product to the inverse
+count, and each auxiliary factor has exactly one preimage.
+
+\newpage
+\section{Maps and inverse counts}
+Set $\Hare(\eps)=\Tor(\eps)=\eps$. Write a nonempty input uniquely as
+$A_0mA_1m\cdots mA_r$ where $m$ is its maximum, $r\ge1$, and all
+letters of each $A_i$ are strictly below $m$. The defining rules
+of~\cite[Definition 1.1]{DK} are
+\begin{align}
+ \Hare(A_0m\cdots mA_r)&=\Hare(A_0)\Hare(A_1)\cdots\Hare(A_r)m^r,\label{hare}\\
+ \Tor(A_0m\cdots mA_r)&=\Tor(A_0)\Tor(A_1)m
+                  \prod_{i=2}^{r}\bigl(\Tor(A_i)m\bigr).\label{tort}
+\end{align}
+The ordered product denotes concatenation. Empty factors are allowed.
+Induction on input length proves preservation of every multiplicity. Each
+$A_i$ is shorter than the input, each of its letters is retained by induction,
+and exactly $r$ copies of $m$ are appended or interspersed.
+
+\paragraph{Binary form.}
+Choose the first maximum for $\Hare$ and the last for $\Tor$. In either
+case write the input as $a m b$. Then
+\begin{equation}\label{binary}
+ S(a m b)=S(a)S(b)m.
+\end{equation}
+For $\Hare$, $a=A_0$ and applying~\eqref{hare} to $b$ accounts for
+the last $r-1$ copies before the final $m$. For $\Tor$, $b=A_r$ and
+applying~\eqref{tort} to $a$ accounts for the first $r-1$ copies.
+When $r=1$ both formulas give $S(A_0)S(A_1)m$ directly.
+The two sides of the selected maximum have letter bounds $(<m,\le m)$
+for hare and $(\le m,<m)$ for tortoise. Multiplicity preservation permits
+checking these bounds on their outputs. This is the relation used in Lean.
+
+Fix $S$ and abbreviate $F=F_S$. For $j\ge0$ put
+\[
+ C_j(w)=\sum_{w=B_0\cdots B_j}\prod_{i=0}^{j} F(B_i).
+\]
+The cuts are weakly increasing positions in $w$. In particular $C_0=F$,
+and grouping by the first cut gives $C_{j+1}(w)=\sum_{w=uv}F(u)C_j(v)$.
+
+\begin{lemma}\label{root}
+If all letters of $w$ are below $m$ and $r\ge1$, then
+\[
+ F(wm^r)=C_d(w),\qquad d=\begin{cases}r&S=\Hare,\\1&S=\Tor.\end{cases}
+\]
+Moreover $F(x^s)=1$ for $s\ge0$, and a nonempty word ending below
+its maximum has fertility zero.
+\end{lemma}
+\begin{proof}
+For hare, each factorization of $w$ into $r+1$ outputs permits independently
+choosing one preimage of each factor. Inserting $m$ between successive choices
+recovers an input by~\eqref{hare}. Splitting it at its maxima recovers the
+choices and their output lengths, hence the cuts. For tortoise, the $r$
+maxima in the target are consecutive. Thus every $A_i$ with $i\ge2$ is
+empty by~\eqref{tort} and length preservation. The same bijection uses
+just $A_0,A_1$. A constant target has only itself as a possible input,
+which works. Both rules end in the maximum for nonempty inputs.
+\end{proof}
+
+\newpage
+\section{Forcing every cut}
+\begin{lemma}\label{cuts}
+Let $B_0,\ldots,B_j$ be nonempty. For each $i<j$, suppose the last
+letter of $B_i$ exceeds every letter of $B_{i+1}\cdots B_j$. Then
+\[
+ C_j(B_0\cdots B_j)=\prod_{i=0}^j F(B_i).
+\]
+\end{lemma}
+\begin{proof}
+\goal{Show that every other choice of cuts contributes zero.}
+Mark the last position of each $B_i$, including the final position.
+In any factorization with nonzero product, a factor containing a marked
+position cannot extend past it. Its final letter would be smaller than
+the marked letter, contradicting Lemma~\ref{root}. Each marked position
+therefore ends a different nonempty factor. There are $j+1$ marks and
+only $j+1$ factors, so no factor is empty and all endpoints are forced.
+The indicated product remains in the sum even if it too is zero.
+\end{proof}
+
+\begin{theorem}[Completion of multiplicities]\label{padding}
+Fix $k\ge2$ and $S$. From any nonempty $w$ with $|w|_x\le k$ for all
+$x$ one can construct $v\in P_k$ satisfying $F(v)=F(w)$.
+\end{theorem}
+\begin{proof}
+Here $d=k$ for hare and $d=1$ for tortoise. At each step, fresh letters
+are chosen above every letter used so far.
+
+\smallskip\noindent\textbf{Initialization.}
+Take fresh $a_1<\cdots<a_d<M$ and set
+\[
+ U=a_d^k a_{d-1}^k\cdots a_1^k\,w\,M^k .
+\]
+Deleting $M^k$ leaves $d+1$ blocks satisfying Lemma~\ref{cuts}.
+Lemmas~\ref{root} and~\ref{cuts} give
+$F(U)=1^d F(w)=F(w)$. Each new letter has multiplicity $k$,
+and the last letter exceeds all original letters.
+
+\smallskip\noindent\textbf{Inductive step.}
+Suppose the current $U$ has the same fertility as $w$, ends above
+all original letters, and every auxiliary letter is complete.
+If $0<|U|_x<k$, let $t=k-|U|_x$. Choose fresh
+$b_1<\cdots<b_{d-1}<N$, with only $N$ needed for $d=1$. Set
+\begin{equation}\label{step}
+ V=b_{d-1}^k\cdots b_1^k\,U\,x^t\,N^k.
+\end{equation}
+Before $N^k$ there are $(d-1)+1+1=d+1$ nonempty blocks.
+The last letter of $U$ exceeds $x$, so the boundary preceding $x^t$
+is forced too. Thus $F(V)=1^{d-1}F(U)F(x^t)=F(U)$.
+The multiplicity of $x$ becomes $k$, all other old counts are unchanged,
+and $N$ restores the last-letter condition.
+
+\smallskip\noindent\textbf{Termination.}
+Each step removes exactly one deficient letter and creates none.
+There are finitely many, so the final word is uniform.
+\end{proof}
+
+\newpage
+\section{Starting words and the spectrum}
+We include a proof of the seed counts from~\cite[Theorem 4.1]{DK}
+to make the dependence on multiplicities explicit. We use only the case
+$r=1$ of Lemma~\ref{root} for a fresh maximum, so both maps follow
+the same calculation.
+
+\begin{lemma}\label{seeds}
+For $m\ge1$ and $e\in\{1,2\}$ the word
+\[
+ W_{m,e}=m(m-1)\cdots 2\,1^e\,(m+1)\cdots(2m)
+\]
+has fertility $2m+e-1$. The descending part before $1^e$ is empty for $m=1$.
+\end{lemma}
+\begin{proof}
+\goal{Count the binary cuts before the last maximum.}
+Fix $m,e$ and write
+\[
+ D_j=j(j-1)\cdots2\,1^e,\qquad
+ A_t=(m+1)\cdots(m+t),\qquad B_{j,t}=D_j A_t
+\]
+for $1\le j\le m$ and $0\le t\le m$. Here $A_0=\eps$.
+We first prove
+\begin{equation}\label{tight}
+ F(B_{j,t})=0\ \text{if }t<j-1,\qquad F(B_{j,j-1})=1 .
+\end{equation}
+Induct on $j$. For $j=1$ the only required value is $F(1^e)=1$.
+For $j\ge2$ and $t=0$ the word ends below $j$. For $t=1,\ldots,j-1$,
+proceed in increasing order of $t$. Removing the unique maximum gives
+$C_1(B_{j,t-1})$. A split with empty left or right side contributes
+zero by the previously computed value at $t-1$. A prefix ending within
+$D_j$ after its first position ends below $j$. A nonempty proper prefix
+extending into $A_{t-1}$ is $B_{j,s}$ with $1\le s<t-1$, also of
+fertility zero. The sole remaining cut lies just after $j$, giving
+$F(j)F(B_{j-1,t-1})=F(B_{j-1,t-1})$. The outer induction now gives
+both assertions of~\eqref{tight}.
+
+\smallskip\noindent\textbf{One additional maximum.}
+Set $E_j=F(B_{j,j})=C_1(B_{j,j-1})$.
+For $j=1$ there are $e+1$ ways to cut $1^e$, each of weight one.
+For $j\ge2$ the two endpoint cuts now contribute one each
+by~\eqref{tight}. The cut after $j$ contributes $E_{j-1}$.
+All other interior cuts have zero weight by the same prefix analysis.
+Hence $E_j=2+E_{j-1}$, giving $E_m=e+1+2(m-1)$ as claimed.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+For $f=0$ take $21$ and for $f=1$ take $1$. For $f\ge2$ choose
+$m=\lfloor f/2\rfloor$ and $e=1+(f\bmod 2)$. Lemma~\ref{seeds}
+gives $F(W_{m,e})=f$. Each seed is nonempty and every multiplicity
+is at most $2\le k$. Theorem~\ref{padding} completes the construction.
+The reverse inclusion follows from finiteness of the fibers.
+\end{proof}
+
+\newpage
+\section{Size and a worked example}
+Suppose $w$ uses $q$ distinct letters and $h$ of them have multiplicity
+less than $k$. Initialization introduces $d+1$ letters. Each of the $h$
+steps introduces $d$ more. The result has exactly
+\[
+               q+d+1+dh\quad\text{letters and length}\quad
+               k(q+d+1+dh).
+\]
+For $f\ge2$ the seed has $q=2\lfloor f/2\rfloor\le f$ and $h\le q$.
+Consequently the length is at most $k(d+1)(f+1)$.
+This is an upper bound for witnesses, with no minimality assertion.
+The construction can use consecutive fresh integers throughout.
+
+\paragraph{Example with $k=2$ and $f=3$.}
+The seed is $112$. Its three preimages for either map are $211,121,112$,
+obtained by splitting $11$ at the three possible positions and inserting $2$.
+Only the letter $2$ is deficient.
+
+\smallskip
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Map & After initialization & After completing $2$\\
+\midrule
+$\Hare$ & $44\,33\,112\,55$ & $66\,443311255\,2\,77$\\
+$\Tor$  & $33\,112\,44$ & $3311244\,2\,55$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+For hare, remove the two final sevens. The marked positions force
+the three factors $66$, $443311255$ and $2$. Inside the middle factor
+the two fives give the three factors $44$, $33$ and $112$. For
+tortoise, removing the two final fives forces the factors $3311244$ and
+$2$. The two fours then give $33$ and $112$. Reversing these splits
+via~\eqref{hare} and~\eqref{tort} yields the following complete fibers.
+
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Seed input & Hare input & Tortoise input\\
+\midrule
+$211$ & $667445335\,211\,72$ & $334\,211\,4525$\\
+$121$ & $667445335\,121\,72$ & $334\,121\,4525$\\
+$112$ & $667445335\,112\,72$ & $334\,112\,4525$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{corollary}[Two axes of the joint spectrum]\label{joint}
+For $k\ge2$ and $f\ge0$ both $(f,0)$ and $(0,f)$ occur as
+$(F_{\Hare}(w),F_{\Tor}(w))$ with $w\in P_k$.
+\end{corollary}
+\begin{proof}
+For $(f,0)$ take the hare construction. Before its final maximum run
+there are $k+1$ marked endpoints, whether the last operation was
+initialization or~\eqref{step}. Lemma~\ref{root} for tortoise allows
+only two factors. By the argument of Lemma~\ref{cuts} every term vanishes.
+
+For $(0,f)$ take a nonempty uniform tortoise witness $U$ and a fresh
+maximum $m$. Put $w=mUm^{k-1}$. Hare requires all maxima to be terminal.
+For tortoise, the initial $m$ forces $A_0=A_1=\eps$ in~\eqref{tort}.
+Then $\Tor(A_2)=U$ and the remaining $A_i$ are empty, giving exactly
+$f$ choices.
+\end{proof}
+\noindent Which pairs with both entries positive can a single uniform word realize?
+
+\newpage
+\section{Formal verification}
+\paragraph{Specification.}
+The Lean development uses lists of natural numbers. The inductive
+relation \code{Pass} has the empty case and the binary
+rule~\eqref{binary} with the corresponding bounds.
+The theorem \code{total} supplies an output by induction on length.
+The theorem \code{functional} proves uniqueness. Two decompositions must
+choose the same maximum and then the same first or last occurrence.
+Induction identifies both recursive outputs.
+Thus \code{run} denotes the unique output. If letters are taken to start
+at one, all displayed witnesses still apply. More generally, increasing
+relabeling preserves comparisons and gives a bijection of fibers by
+multiplicity preservation.
+
+\paragraph{Counting convention.}
+The predicate \code{Counts P f} requires a duplicate-free list of length
+$f$ whose elements are exactly the words satisfying $P$.
+In \code{count\_span}, successive cuts give disjoint sets of inputs.
+The position of the first maximum recovers the left factor whenever
+that factor contains no maximum. For the tortoise rule with repeated
+terminal maxima, \code{tortoise\_again} first removes one of two
+adjacent final maxima. The smaller right output must be empty, since
+otherwise the penultimate letter would be smaller. This reduces the
+count to the single-maximum case.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Mathematical step & Lean declarations in \code{Fertility}\\
+\midrule
+Existence and uniqueness of counts & \code{finite\_fiber}, \code{Counts.unique}\\
+Lemma~\ref{root} & \code{hare\_root}, \code{tortoise\_root}, \code{rules}\\
+Forced cuts in the construction & \code{forced}, \code{guard\_step}, \code{prepend}\\
+Theorem~\ref{padding} & \code{repair}, \code{finish\_repairs}, \code{uniformize}\\
+Lemma~\ref{seeds} and seed existence & \code{tower\_extend}, \code{plus\_two}, \code{build\_seed}, \code{seeds}\\
+Theorem~\ref{main} & \code{all\_fertilities}, \code{uniform\_spectrum}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent The final theorem, with namespace opened, reads
+\begingroup\small\begin{verbatim}
+theorem uniform_spectrum (s : Mode) (k : Nat) (hk : 2 ≤ k) (f : Nat) :
+    ∃ w, Uniform k w ∧ Counts (fun a => run s a = w) f
+\end{verbatim}
+\endgroup
+\noindent Lean 4.29.0 reports \code{propext}, \code{Classical.choice}
+and \code{Quot.sound}. The size bound, example, Corollary~\ref{joint} and
+correspondence with the published definitions are explained here.
+The executable Python checks are independent of the Lean proof.
+
+\begin{thebibliography}{9}\small
+\bibitem{D} C. Defant, \emph{Fertility numbers},
+\href{https://arxiv.org/abs/1809.04421}{arXiv:1809.04421}.
+\bibitem{DK} C. Defant and N. Kravitz, \emph{Stack-sorting for words},
+\href{https://ajc.maths.uq.edu.au/pdf/77/ajc_v77_p051.pdf}{Australas. J. Combin. \textbf{77} (2020), 51--68}.
+Preprint \href{https://arxiv.org/abs/1809.09158}{arXiv:1809.09158}.
+\end{thebibliography}
+\end{document}
