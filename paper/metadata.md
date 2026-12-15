@@ -11,7 +11,7 @@
 
 ## Abstract
 
-Defant and Kravitz asked which preimage counts the hare and tortoise stack-sorting maps attain on words in which each letter occurs twice. For each map and every $k\ge 2$, we prove that every nonnegative integer occurs as the number of preimages of a $k$-uniform word. The construction completes missing multiplicities one letter at a time. Decreasing blocks force the cuts in the inverse recursion, preserving the preimage count at each step. We give a linear length bound for fixed $k$ and formalize the main theorem in Lean 4.
+Zixuan He proved that the hare and tortoise stack-sorting maps each attain every nonnegative preimage count on double-occurrence words. We extend this result to every fixed multiplicity $k\ge 2$. Our construction fills missing copies one letter at a time while preserving the preimage count. We give a linear length bound for fixed $k$ and formalize the main theorem in Lean 4.
 
 ## Source
 

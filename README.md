@@ -6,7 +6,7 @@
 
 **Preprint.** For each of the hare and tortoise stack-sorting maps, each integer k ≥ 2 and each integer f ≥ 0, there exists a word with exactly f distinct preimages in which each letter present occurs exactly k times. The target may depend on the chosen map.
 
-This gives a proposed answer to Defant and Kravitz, [Question 5.4 in the journal, p. 65](https://ajc.maths.uq.edu.au/pdf/77/ajc_v77_p051.pdf#page=15), numbered [6.4 in the preprint](https://arxiv.org/pdf/1809.09158#page=21). The common seeds are theirs. The proposed contribution is a way to complete deficient multiplicities while preserving fertility. Priority and independent review remain open.
+[Zixuan He, Theorem 1](https://doi.org/10.5281/zenodo.24665846) already answered the 2-uniform case of Defant and Kravitz, [Question 5.4 in the journal, p. 65](https://ajc.maths.uq.edu.au/pdf/77/ajc_v77_p051.pdf#page=15), numbered [6.4 in the preprint](https://arxiv.org/pdf/1809.09158#page=21). The starting words are from Defant and Kravitz. This paper extends the spectrum result to every fixed k ≥ 2. The proposed contribution is a way to complete deficient multiplicities while preserving fertility. Priority and independent review remain open.
 
 [![Verify the proof and examples](https://github.com/RudiksChess/stack-sorting-fertility/actions/workflows/check.yml/badge.svg)](https://github.com/RudiksChess/stack-sorting-fertility/actions/workflows/check.yml)
 
