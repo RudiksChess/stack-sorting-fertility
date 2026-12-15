@@ -35,13 +35,11 @@
 \maketitle
 \endgroup
 \begin{abstract}
-Defant and Kravitz asked which preimage counts the hare and tortoise
-stack-sorting maps attain on words in which each letter occurs twice.
-For each map and every $k\ge 2$, we prove that every nonnegative
-integer occurs as the number of preimages of a $k$-uniform word.
-The construction completes missing multiplicities one letter at a time.
-Decreasing blocks force the cuts in the inverse recursion, preserving
-the preimage count at each step. We give a linear length bound for
+Zixuan He proved that the hare and tortoise stack-sorting maps each attain
+every nonnegative preimage count on double-occurrence words.
+We extend this result to every fixed multiplicity $k\ge 2$.
+Our construction fills missing copies one letter at a time while
+preserving the preimage count. We give a linear length bound for
 fixed $k$ and formalize the main theorem in Lean~4.
 \end{abstract}
 \begin{quote}\small
@@ -66,7 +64,8 @@ fertilities~\cite{D}. Defant and Kravitz introduced two extensions to
 words, hare $\Hare$ and tortoise $\Tor$, and proved that unrestricted words
 attain every nonnegative integer~\cite[Theorem 4.1]{DK}. They asked for the two
 sets $F_S(P_2)$ in Question 5.4 of the published article
-(Question 6.4 in the arXiv version). We prove the following stronger statement.
+(Question 6.4 in the arXiv version). Zixuan He~\cite[Theorem 1]{He} answered this
+question by counting ordered splits. We treat every $k\ge2$.
 
 \begin{theorem}\label{main}
 For every integer $k\ge 2$,
@@ -378,6 +377,8 @@ The Lean kernel checks the formal proofs against their stated definitions.
 \begin{thebibliography}{9}\small
 \bibitem{D} C. Defant, \emph{Fertility numbers},
 \href{https://arxiv.org/abs/1809.04421}{arXiv:1809.04421}.
+\bibitem{He} Z. He, \emph{Fertility and two-pass sorting of repeated-letter words},
+\href{https://doi.org/10.5281/zenodo.24665846}{Zenodo preprint, November 30, 2026}.
 \bibitem{DK} C. Defant and N. Kravitz, \emph{Stack-sorting for words},
 \href{https://ajc.maths.uq.edu.au/pdf/77/ajc_v77_p051.pdf}{Australas. J. Combin. \textbf{77} (2020), 51--68}.
 Preprint \href{https://arxiv.org/abs/1809.09158}{arXiv:1809.09158}.
