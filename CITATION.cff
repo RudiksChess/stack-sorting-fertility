@@ -3,14 +3,14 @@ message: "Please cite this preprint and the revision of the formal proof you use
 type: software
 title: "Stack-sorting fertilities of uniform words"
 authors:
-  - family-names: "Rompich Cotzojay"
-    given-names: "Rudik Roberto"
+  - family-names: "Rompich"
+    given-names: "Rudik"
 repository-code: "https://github.com/RudiksChess/stack-sorting-fertility"
 preferred-citation:
   type: unpublished
   title: "Stack-sorting fertilities of uniform words"
   authors:
-    - family-names: "Rompich Cotzojay"
-      given-names: "Rudik Roberto"
+    - family-names: "Rompich"
+      given-names: "Rudik"
   year: 2026
   url: "https://github.com/RudiksChess/stack-sorting-fertility/blob/main/paper/main.pdf"

@@ -1,6 +1,6 @@
 # Stack-sorting fertilities of uniform words
 
-**Rudik Roberto Rompich Cotzojay** · December 14, 2026
+**Rudik Rompich** · December 14, 2026
 
 [Preprint PDF](paper/main.pdf) · [LaTeX](paper/main.tex) · [Source ZIP](paper/arxiv-source.zip) · [Final Lean theorem](Fertility/Function.lean) · [Literature and publication notes](RESEARCH.md)
 

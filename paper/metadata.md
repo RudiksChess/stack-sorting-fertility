@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Title | Stack-sorting fertilities of uniform words |
-| Authors | Rudik Roberto Rompich Cotzojay |
+| Authors | Rudik Rompich |
 | Suggested primary category | math.CO (Combinatorics) |
 | MSC 2020 | 68R15, 68V15 |
 | Language | English |
