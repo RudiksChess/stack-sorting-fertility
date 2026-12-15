@@ -1,10 +1,16 @@
 # Stack-sorting fertilities of uniform words
 
-[Read the six-page paper](paper/main.pdf) · [LaTeX](paper/main.tex) · [Final Lean theorem](Fertility/Function.lean) · [Literature and publication notes](RESEARCH.md)
+**Rudik Roberto Rompich Cotzojay** · December 14, 2026
 
-**Research draft.** For each of the hare and tortoise stack-sorting maps, each integer k ≥ 2 and each integer f ≥ 0, there exists a word with exactly f distinct preimages in which each letter present occurs exactly k times. The target may depend on the chosen map.
+[Preprint PDF](paper/main.pdf) · [LaTeX](paper/main.tex) · [Source ZIP](paper/arxiv-source.zip) · [Final Lean theorem](Fertility/Function.lean) · [Literature and publication notes](RESEARCH.md)
+
+**Preprint.** For each of the hare and tortoise stack-sorting maps, each integer k ≥ 2 and each integer f ≥ 0, there exists a word with exactly f distinct preimages in which each letter present occurs exactly k times. The target may depend on the chosen map.
 
 This gives a proposed answer to Defant and Kravitz, [Question 5.4 in the journal, p. 65](https://ajc.maths.uq.edu.au/pdf/77/ajc_v77_p051.pdf#page=15), numbered [6.4 in the preprint](https://arxiv.org/pdf/1809.09158#page=21). The common seeds are theirs. The proposed contribution is a way to complete deficient multiplicities while preserving fertility. Priority and independent review remain open.
+
+[![Verify the proof and examples](https://github.com/RudiksChess/stack-sorting-fertility/actions/workflows/check.yml/badge.svg)](https://github.com/RudiksChess/stack-sorting-fertility/actions/workflows/check.yml)
+
+The preprint is available here on GitHub. No arXiv or journal submission is claimed. The [metadata](paper/metadata.md) and source archive are prepared for arXiv. Section 6 describes the use of OpenAI Codex.
 
 ## Why the construction works
 
@@ -19,16 +25,16 @@ For example, the seed 112 has preimages 211, 121, 112. Completing its single 2 g
 
 ## Reproduce the result
 
-Install Lean through elan. The project pins Lean 4.29.0 and imports only the standard library. Python 3.9 or later uses only built-in modules. A TeX Live installation with latexmk and pdfLaTeX builds the paper.
+Install Lean through elan. The project pins Lean 4.29.0 and imports only the standard library. Python 3.9 or later uses only built-in modules. A TeX Live installation with pdfLaTeX builds the paper.
 
 ```sh
 bash scripts/audit.sh
 python3 scripts/check.py
 python3 scripts/witness.py 3 -k 2 --list
-(cd paper && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex)
+python3 scripts/preprint.py
 ```
 
-The audit builds every Lean module, prints the dependencies of five declarations and fails on unexpected axioms. The final theorem uses propext, Classical.choice and Quot.sound. The size bound and joint-spectrum corollary in Section 5 are paper proofs. The Lean result concerns the main theorem for the functions defined via the first or last maximum. Section 2 connects those definitions to the original maps.
+The preprint script packages the standalone source, extracts it into a clean directory and builds the PDF from that copy. The audit builds every Lean module, prints the dependencies of five declarations and fails on unexpected axioms. The final theorem uses propext, Classical.choice and Quot.sound. The size bound and joint-spectrum corollary in Section 5 are paper proofs. The Lean result concerns the main theorem for the functions defined via the first or last maximum. Section 2 connects those definitions to the original maps.
 
 ## Proof guide
 

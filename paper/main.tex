@@ -1,16 +1,16 @@
 \documentclass[11pt,letterpaper]{article}
 \usepackage[margin=1.08in,headheight=15pt]{geometry}
-\usepackage{newunicodechar}
-\newunicodechar{≤}{\ensuremath{\le}}
-\newunicodechar{∃}{\ensuremath{\exists}}
-\newunicodechar{∧}{\ensuremath{\land}}
 \usepackage[T1]{fontenc}
+\usepackage{titling}
 \usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,booktabs,fancyhdr,xcolor}
 \definecolor{ink}{HTML}{164E57}
-\usepackage[colorlinks,linkcolor=ink,citecolor=ink,urlcolor=ink,pdftitle={Stack-sorting fertilities of uniform words}]{hyperref}
+\usepackage[colorlinks,linkcolor=ink,citecolor=ink,urlcolor=ink,pdftitle={Stack-sorting fertilities of uniform words},
+  pdfauthor={Rudik Roberto Rompich Cotzojay},
+  pdfsubject={Combinatorics on words and formal verification},
+  pdfkeywords={stack-sorting, uniform words, fertility, Lean 4}]{hyperref}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\color{ink}Stack-sorting fertilities of uniform words}
-\fancyhead[R]{\small\scshape Research draft}
+\fancyhead[R]{\small R. R. Rompich Cotzojay}
 \fancyfoot[C]{\thepage}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -23,22 +23,31 @@
 \newcommand{\code}[1]{\texttt{\small #1}}
 \setlength{\parindent}{1.2em}
 \raggedbottom
+\title{\bfseries\LARGE Stack-sorting fertilities of uniform words}
+\author{Rudik Roberto Rompich Cotzojay\\[3pt]
+  \small Applied Mathematics, Universidad del Valle de Guatemala\\
+  \small Guatemala City, Guatemala\\
+  \small\href{mailto:rudik.rompich@cincois.com}{\texttt{rudik.rompich@cincois.com}}}
+\date{\small December 14, 2026}
 \begin{document}
-\thispagestyle{plain}
-\begin{center}
-{\color{ink}\small\scshape Research draft \quad / \quad December 2026}\\[11pt]
-{\LARGE\bfseries Stack-sorting fertilities of uniform words}\\[7pt]
-{\large A constructive answer to a question of Defant and Kravitz}
-\end{center}
+\begingroup
+\setlength{\droptitle}{-1.6em}
+\maketitle
+\endgroup
 \begin{abstract}
-The fertility of a word is its number of preimages under a specified sorting map.
-For each of the hare and tortoise maps and every $k\ge2$, we prove that
-every nonnegative integer is the fertility of a word in which each letter
-occurs exactly $k$ times. The main step preserves the entire count while
-completing a single deficient multiplicity. A sequence of decreasing
-blocks forces all cuts in an inverse recursion. We give an explicit
-construction, a size bound and a formal proof in Lean~4.
+Defant and Kravitz asked which preimage counts the hare and tortoise
+stack-sorting maps attain on words in which each letter occurs twice.
+For each map and every $k\ge 2$, we prove that every nonnegative
+integer occurs as the number of preimages of a $k$-uniform word.
+The construction completes missing multiplicities one letter at a time.
+Decreasing blocks force the cuts in the inverse recursion, preserving
+the preimage count at each step. We give a linear length bound for
+fixed $k$ and formalize the main theorem in Lean~4.
 \end{abstract}
+\begin{quote}\small
+\textit{2020 Mathematics Subject Classification.} Primary 68R15. Secondary 68V15.\\
+\textit{Keywords.} Stack-sorting, uniform words, fertility, formal verification.
+\end{quote}
 
 \section{The question}
 Write $W$ for the finite words over the natural numbers in their usual order.
@@ -71,12 +80,6 @@ The proof starts with the explicit words of Defant and Kravitz. Every
 letter in those words occurs at most twice. The difficulty is to add the
 missing copies without creating new preimages.
 
-\medskip
-\noindent\textbf{Strategy.} A nonempty output ends in a maximum. We place
-large letters at selected boundaries so that any misplaced cut would
-violate this condition. A forced cut contributes a product to the inverse
-count, and each auxiliary factor has exactly one preimage.
-
 \newpage
 \section{Maps and inverse counts}
 Set $\Hare(\eps)=\Tor(\eps)=\eps$. Write a nonempty input uniquely as
@@ -84,8 +87,8 @@ $A_0mA_1m\cdots mA_r$ where $m$ is its maximum, $r\ge1$, and all
 letters of each $A_i$ are strictly below $m$. The defining rules
 of~\cite[Definition 1.1]{DK} are
 \begin{align}
- \Hare(A_0m\cdots mA_r)&=\Hare(A_0)\Hare(A_1)\cdots\Hare(A_r)m^r,\label{hare}\\
- \Tor(A_0m\cdots mA_r)&=\Tor(A_0)\Tor(A_1)m
+ \Hare(A_0mA_1\cdots mA_r)&=\Hare(A_0)\Hare(A_1)\cdots\Hare(A_r)m^r,\label{hare}\\
+ \Tor(A_0mA_1\cdots mA_r)&=\Tor(A_0)\Tor(A_1)m
                   \prod_{i=2}^{r}\bigl(\Tor(A_i)m\bigr).\label{tort}
 \end{align}
 The ordered product denotes concatenation. Empty factors are allowed.
@@ -111,7 +114,7 @@ Fix $S$ and abbreviate $F=F_S$. For $j\ge0$ put
 \[
  C_j(w)=\sum_{w=B_0\cdots B_j}\prod_{i=0}^{j} F(B_i).
 \]
-The cuts are weakly increasing positions in $w$. In particular $C_0=F$,
+The $j$ cuts are weakly increasing positions from $0$ to $|w|$. In particular $C_0=F$,
 and grouping by the first cut gives $C_{j+1}(w)=\sum_{w=uv}F(u)C_j(v)$.
 
 \begin{lemma}\label{root}
@@ -135,6 +138,9 @@ which works. Both rules end in the maximum for nonempty inputs.
 
 \newpage
 \section{Forcing every cut}
+To preserve a count, we want exactly one choice of cuts with any
+chance of contributing. The following observation identifies the cuts
+before we compute a single preimage.
 \begin{lemma}\label{cuts}
 Let $B_0,\ldots,B_j$ be nonempty. For each $i<j$, suppose the last
 letter of $B_i$ exceeds every letter of $B_{i+1}\cdots B_j$. Then
@@ -166,7 +172,7 @@ Take fresh $a_1<\cdots<a_d<M$ and set
 \[
  U=a_d^k a_{d-1}^k\cdots a_1^k\,w\,M^k .
 \]
-Deleting $M^k$ leaves $d+1$ blocks satisfying Lemma~\ref{cuts}.
+For $d=1$ the prefix consists only of $a_1^k$. Deleting $M^k$ leaves $d+1$ blocks satisfying Lemma~\ref{cuts}.
 Lemmas~\ref{root} and~\ref{cuts} give
 $F(U)=1^d F(w)=F(w)$. Each new letter has multiplicity $k$,
 and the last letter exceeds all original letters.
@@ -248,9 +254,9 @@ The reverse inclusion follows from finiteness of the fibers.
 \section{Size and a worked example}
 Suppose $w$ uses $q$ distinct letters and $h$ of them have multiplicity
 less than $k$. Initialization introduces $d+1$ letters. Each of the $h$
-steps introduces $d$ more. The result has exactly
+steps introduces $d$ more. The result uses exactly
 \[
-               q+d+1+dh\quad\text{letters and length}\quad
+               q+d+1+dh\quad\text{distinct letters and has length}\quad
                k(q+d+1+dh).
 \]
 For $f\ge2$ the seed has $q=2\lfloor f/2\rfloor\le f$ and $h\le q$.
@@ -353,16 +359,21 @@ Theorem~\ref{main} & \code{all\_fertilities}, \code{uniform\_spectrum}\\
 \bottomrule
 \end{tabular}
 \end{center}
-\noindent The final theorem, with namespace opened, reads
-\begingroup\small\begin{verbatim}
-theorem uniform_spectrum (s : Mode) (k : Nat) (hk : 2 ≤ k) (f : Nat) :
-    ∃ w, Uniform k w ∧ Counts (fun a => run s a = w) f
-\end{verbatim}
-\endgroup
+\noindent With the namespace open, the final statement is
+\begin{flushleft}\small\ttfamily
+theorem uniform\_spectrum (s : Mode) (k : Nat) (hk : 2 $\le$ k) (f : Nat) :\\
+\quad $\exists$ w, Uniform k w $\land$ Counts (fun a => run s a = w) f
+\end{flushleft}
 \noindent Lean 4.29.0 reports \code{propext}, \code{Classical.choice}
-and \code{Quot.sound}. The size bound, example, Corollary~\ref{joint} and
-correspondence with the published definitions are explained here.
-The executable Python checks are independent of the Lean proof.
+and \code{Quot.sound}. The size bound, Corollary~\ref{joint} and the link to
+the published definitions are established in the text. The Lean proofs and
+independent Python checks are available at
+\url{https://github.com/RudiksChess/stack-sorting-fertility}.
+
+\paragraph{Use of AI.}
+OpenAI Codex assisted with the literature search, proposed the construction,
+drafted the exposition and generated the Lean proofs and Python tests.
+The Lean kernel checks the formal proofs against their stated definitions.
 
 \begin{thebibliography}{9}\small
 \bibitem{D} C. Defant, \emph{Fertility numbers},
